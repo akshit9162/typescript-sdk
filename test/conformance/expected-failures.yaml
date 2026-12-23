@@ -63,28 +63,6 @@ client:
     - events-client-poll:sep-3415-client-listen-opt-in
     # Same: list_changed has no channel to arrive on, so the re-list is never triggered.
     - events-client-poll:sep-3415-client-relist-on-list-changed
-    #
-    # --- Events: conformance#541 mock defects (reported upstream) ---
-    # The client stays strict; each row grades once the mock sends the field it names.
-    # The mock's descriptors omit payloadSchema (SEP l.15), so the client refuses events/list and never polls.
-    - events-client-poll:sep-3415-client-poll-drain-on-has-more
-    - events-client-poll:sep-3415-client-poll-respects-next-poll-ms
-    - events-client-poll:sep-3415-client-poll-floor
-    - events-client-poll:sep-3415-client-truncated-persists-fresh-cursor
-    - events-client-poll:sep-3415-client-null-cursor-not-replayed
-    - events-client-poll:sep-3415-client-cursor-absent-tolerated
-    - events-client-poll:sep-3415-client-mcp-name-set
-    - events-client-poll:sep-3415-client-mcp-name-base64
-    # Descriptors omit payloadSchema (SEP l.15) and active omits heartbeatMs (SEP l.382), so no stream or reconnect.
-    - events-client-push:sep-3415-client-stream-reconnect-with-cursor
-    - events-client-push:sep-3415-client-null-cursor-not-replayed
-    # The mock's descriptors omit payloadSchema (SEP l.15), so the client refuses events/list and never streams.
-    - events-client-push:sep-3415-client-mcp-name-set
-    # The mock's descriptors omit payloadSchema (SEP l.15), so the client refuses events/list and never subscribes.
-    - events-client-webhook:sep-3415-client-refresh-before-expiry
-    - events-client-webhook:sep-3415-client-null-cursor-not-replayed
-    - events-client-webhook:sep-3415-client-mcp-name-set
-
 server:
     # --- Events (SEP-3415): local-only until released ---
     # Run by `test:conformance:server:events` against a local build of
