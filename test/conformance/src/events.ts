@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import type { AuthInfo, CallToolResult, McpServer } from '@modelcontextprotocol/server';
-import { createMcpHandler, McpServer as Server } from '@modelcontextprotocol/server';
+import { createMcpHandler, fromJsonSchema, McpServer as Server } from '@modelcontextprotocol/server';
 import type { CheckContext, EventHandle, EventResult, WebhookSender } from '@modelcontextprotocol/server/ext/events';
 import { EventsError, EventsExtension, InMemoryWebhookSubscriptionStore } from '@modelcontextprotocol/server/ext/events';
 import { nodeWebhookSender } from '@modelcontextprotocol/server/ext/events/node';
@@ -17,6 +17,7 @@ import * as z from 'zod/v4';
 const COUNTER = 'conformance.counter';
 const ALERTS = 'conformance.alerts';
 const PULSE = 'conformance.pulse';
+const TAGGED = 'conformance.tagged';
 
 // The principal of every request, unless subscribe_as authenticates its own subscribe as another.
 const PRINCIPAL = 'mcp-conformance';
@@ -105,6 +106,24 @@ const counter = conformanceEvents.registerEvent(COUNTER, {
     check: (ctx, _args, cursor) => readCounter(ctx, cursor)
 });
 
+// The counter again, with an argument annotated `x-mcp-header`, so the events
+// Mcp-Param-* rows have a type to grade. Its own type: the suite steers its other
+// probes away from annotated types. Hand-written JSON so the annotation survives.
+const tagged = conformanceEvents.registerEvent(TAGGED, {
+    description: 'The counter, with a label mirrored into Mcp-Param-Label. Poll and push only.',
+    inputSchema: fromJsonSchema<{ label?: string }>({
+        type: 'object',
+        properties: {
+            label: { type: 'string', description: 'mirrored into Mcp-Param-Label', 'x-mcp-header': 'Label' } as Record<string, unknown>
+        }
+    }),
+    payloadSchema: z.object({ n: z.number().int() }),
+    check: (ctx, _args, cursor) => readCounter(ctx, cursor),
+    // Webhook too would spend the per-principal endpoint verifications (10 a minute)
+    // the events-webhook scenario needs for its own later subscribes.
+    delivery: { webhook: false }
+});
+
 const alerts = conformanceEvents.registerEvent(ALERTS, {
     emitOnly: true,
     description: 'Alerts emitted every three seconds, filtered by minimum severity; poll only.',
@@ -148,7 +167,8 @@ const pulse = conformanceEvents.registerEvent(PULSE, {
 const handles = new Map<string, EventHandle>([
     [COUNTER, counter],
     [ALERTS, alerts],
-    [PULSE, pulse]
+    [PULSE, pulse],
+    [TAGGED, tagged]
 ]);
 
 // Event types the catalog control added, and the payload revision of each.

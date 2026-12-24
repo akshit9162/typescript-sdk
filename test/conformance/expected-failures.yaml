@@ -71,6 +71,10 @@ server:
     # The server grants only finite TTLs (no-expiry is a non-goal), so these have nothing to grade.
     - events-webhook:sep-3415-ttl-no-expiry-persisted
     - events-webhook:sep-3415-ttl-no-expiry-gc-terminated
+    # The x-mcp-header type (conformance.tagged) offers poll and push only: its subscribes would
+    # spend the per-principal endpoint verifications the later ttl rows need, so these have no type.
+    - events-webhook:sep-3415-mcp-param-missing-rejected
+    - events-webhook:sep-3415-mcp-param-mismatch-rejected
     #
     # --- Events: events/list is one page ---
     # The SDK serves events/list as one page (no page size), so the cursor round trip is reported untestable.
