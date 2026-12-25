@@ -99,3 +99,5 @@ server:
     - events-webhook-delivery:sep-3415-server-identity-key-discovery
     # Needs a secret rotated while a delivery is in flight, which the harness cannot time.
     - events-webhook-delivery:sep-3415-delivery-dual-sign-on-rotation
+    # Needs the optional events_conformance_webhook_retry control, which this fixture does not register.
+    - events-webhook-delivery:sep-3415-delivery-retries-bounded
